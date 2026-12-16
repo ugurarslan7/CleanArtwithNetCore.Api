@@ -1,4 +1,4 @@
-﻿using Application.Contracts.Persistance;
+﻿using Application.Contracts.Persistence;
 using Domain.Entities.Common;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;

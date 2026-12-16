@@ -11,7 +11,7 @@ namespace Bus
             await publishEndpoint.Publish(@event, cancellationToken);
         }
 
-        public async Task SendAsyns<T>(T message, string queueName, CancellationToken cancellationToken = default) where T : IEventOrMessage
+        public async Task SendAsync<T>(T message, string queueName, CancellationToken cancellationToken = default) where T : IEventOrMessage
         {
             var endpoint = await sendEndpointProvider.GetSendEndpoint(new Uri($"queue:{queueName}"));
 

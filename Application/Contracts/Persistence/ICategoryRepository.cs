@@ -1,6 +1,6 @@
 ﻿using Domain.Entities;
 
-namespace Application.Contracts.Persistance
+namespace Application.Contracts.Persistence
 {
     public interface ICategoryRepository : IGenericRepository<Category, int>
     {

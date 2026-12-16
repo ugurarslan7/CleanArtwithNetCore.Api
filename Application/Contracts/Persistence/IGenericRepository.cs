@@ -1,6 +1,6 @@
 ﻿using System.Linq.Expressions;
 
-namespace Application.Contracts.Persistance
+namespace Application.Contracts.Persistence
 {
     public interface IGenericRepository<T, TId> where T : class where TId : struct
     {

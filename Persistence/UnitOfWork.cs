@@ -1,4 +1,4 @@
-﻿using Application.Contracts.Persistance;
+﻿using Application.Contracts.Persistence;
 
 namespace Persistence
 {
