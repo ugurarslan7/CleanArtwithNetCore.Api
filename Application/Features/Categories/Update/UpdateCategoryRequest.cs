@@ -1,11 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿namespace Application.Features.Categories.Update;
 
-namespace Services.Categories.Create
-{
-    public record UpdateCategoryRequest(string Name);
-   
-}
+public record UpdateCategoryRequest(string Name);

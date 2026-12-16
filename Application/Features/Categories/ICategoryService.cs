@@ -1,6 +1,6 @@
 ﻿using Application.Features.Categories.Create;
 using Application.Features.Categories.Dto;
-using Services.Categories.Create;
+using Application.Features.Categories.Update;
 
 namespace Application.Features.Categories
 {

@@ -3,7 +3,7 @@ using Application.Features.Categories;
 using Application.Features.Categories.Create;
 using Domain.Entities;
 using Microsoft.AspNetCore.Mvc;
-using Services.Categories.Create;
+using Application.Features.Categories.Update;
 
 namespace Apı.Controllers
 {
