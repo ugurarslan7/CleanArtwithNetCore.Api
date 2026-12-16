@@ -1,6 +1,18 @@
 @Apı_HostAddress = http://localhost:5179
+# Create one with: dotnet user-jwts create --project Apı
+@token = paste-your-token-here
 
-GET {{Apı_HostAddress}}/weatherforecast/
+GET {{Apı_HostAddress}}/api/products
 Accept: application/json
+
+###
+
+POST {{Apı_HostAddress}}/api/categories
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "kitap"
+}
 
 ###
