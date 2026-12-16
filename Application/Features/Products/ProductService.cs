@@ -1,5 +1,5 @@
 ﻿using Application;
-using Application.Contracts.Persistance;
+using Application.Contracts.Persistence;
 using Application.Features.Products.Create;
 using Application.Features.Products.Dto;
 using Application.Features.Products.Update;
@@ -90,7 +90,7 @@ namespace Application.Features.Products
 
             await serviceBus.PublishAsync(new ProductAddedEvent(product.Id, product.Name, product.Price), cancellationToken);
 
-            return ServiceResult<CreateProductResponse>.SuccessAsCreated(new CreateProductResponse(product.Id), $"api/products/{product.Id}");
+            return ServiceResult<CreateProductResponse>.SuccessAsCreated(new CreateProductResponse(product.Id), $"/api/products/{product.Id}");
         }
 
         public async Task<ServiceResult> UpdateAsync(int id, UpdateProductRequest request, CancellationToken cancellationToken)

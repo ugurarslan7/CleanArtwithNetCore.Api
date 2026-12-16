@@ -9,7 +9,7 @@ using Bus;
 var builder = WebApplication.CreateBuilder(args);
 
 
-builder.Services.AddControllerWithFiltersExt().AddSwagerGenExt().AddExceptionHandlerExtensionsExt();
+builder.Services.AddControllerWithFiltersExt().AddSwaggerGenExt().AddExceptionHandlerExtensionsExt();
 
 builder.Services.AddRepositories(builder.Configuration).AddServices(builder.Configuration).
     AddBusExt(builder.Configuration);

@@ -4,7 +4,7 @@ namespace Apı.Extensions
 {
     public static class SwaggerExtension
     {
-        public static IServiceCollection AddSwagerGenExt(this IServiceCollection services)
+        public static IServiceCollection AddSwaggerGenExt(this IServiceCollection services)
         {
             services.AddSwaggerGen(c =>
             {

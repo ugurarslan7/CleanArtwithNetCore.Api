@@ -13,7 +13,7 @@ namespace Apı.Controllers
         {
             if (result.StatusCode == HttpStatusCode.NoContent)
             {
-                return new ObjectResult(null) { StatusCode = result.StatusCode.GetHashCode() };
+                return new ObjectResult(null) { StatusCode = (int)result.StatusCode };
             }
 
             if (result.StatusCode == HttpStatusCode.Created)
@@ -21,7 +21,7 @@ namespace Apı.Controllers
                 return Created(result.UrlAsCreated, result);
             }
 
-            return new ObjectResult(result) { StatusCode = result.StatusCode.GetHashCode() };
+            return new ObjectResult(result) { StatusCode = (int)result.StatusCode };
 
         }
 
@@ -30,9 +30,9 @@ namespace Apı.Controllers
         {
             if (result.StatusCode == HttpStatusCode.NoContent)
             {
-                return new ObjectResult(null) { StatusCode = result.StatusCode.GetHashCode() };
+                return new ObjectResult(null) { StatusCode = (int)result.StatusCode };
             }
-            return new ObjectResult(result) { StatusCode = result.StatusCode.GetHashCode() };
+            return new ObjectResult(result) { StatusCode = (int)result.StatusCode };
 
         }
     }

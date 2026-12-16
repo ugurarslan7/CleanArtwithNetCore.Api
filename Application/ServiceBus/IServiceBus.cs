@@ -6,6 +6,6 @@ namespace Application.ServiceBus
     {
         Task PublishAsync<T>(T @event,CancellationToken cancellationToken=default) where T : IEventOrMessage;
 
-        Task SendAsyns<T>(T message,string queueName, CancellationToken cancellationToken = default) where T : IEventOrMessage;
+        Task SendAsync<T>(T message,string queueName, CancellationToken cancellationToken = default) where T : IEventOrMessage;
     }
 }
