@@ -2,7 +2,7 @@
 using Application.Features.Categories.Dto;
 using AutoMapper;
 using Domain.Entities;
-using Services.Categories.Create;
+using Application.Features.Categories.Update;
 
 namespace Application.Features.Categories
 {
