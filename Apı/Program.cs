@@ -14,6 +14,8 @@ builder.Services.AddControllerWithFiltersExt().AddSwaggerGenExt().AddExceptionHa
 builder.Services.AddRepositories(builder.Configuration).AddServices(builder.Configuration).
     AddBusExt(builder.Configuration);
 
+builder.Services.AddJwtAuthenticationExt(builder.Configuration, builder.Environment);
+
 var app = builder.Build();
 
 app.UseExceptionHandler(p => { });
@@ -26,6 +28,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
