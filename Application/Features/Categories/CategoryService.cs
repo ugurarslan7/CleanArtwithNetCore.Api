@@ -1,14 +1,13 @@
 ﻿using Application.Contracts.Persistence;
 using Application.Features.Categories.Create;
 using Application.Features.Categories.Dto;
-using AutoMapper;
 using Domain.Entities;
 using Application.Features.Categories.Update;
 using System.Net;
 
 namespace Application.Features.Categories
 {
-    public class CategoryService(ICategoryRepository categoryRepository, IUnitOfWork unitOfWork, IMapper mapper) : ICategoryService
+    public class CategoryService(ICategoryRepository categoryRepository, IUnitOfWork unitOfWork) : ICategoryService
     {
 
         public async Task<ServiceResult<CategoryWithProductsDto>> GetCategoryWithProductsAsync(int categoryId, CancellationToken cancellationToken)
@@ -20,7 +19,7 @@ namespace Application.Features.Categories
                 return ServiceResult<CategoryWithProductsDto>.Fail("kategori bulunamadı.", HttpStatusCode.NotFound);
             }
 
-            var categoryAsDto = mapper.Map<CategoryWithProductsDto>(category);
+            var categoryAsDto = category.ToWithProductsDto();
 
             return ServiceResult<CategoryWithProductsDto>.Success(categoryAsDto);
         }
@@ -29,7 +28,7 @@ namespace Application.Features.Categories
         {
             var category = await categoryRepository.GetCategoryWithProductAsync(cancellationToken);
 
-            var categoryAsDto = mapper.Map<List<CategoryWithProductsDto>>(category);
+            var categoryAsDto = category.ToWithProductsDtoList();
 
             return ServiceResult<List<CategoryWithProductsDto>>.Success(categoryAsDto);
         }
@@ -38,7 +37,7 @@ namespace Application.Features.Categories
         {
             var categories = await categoryRepository.GetAllAsync(cancellationToken);
 
-            var categoryAsDto = mapper.Map<List<CategoryDto>>(categories);
+            var categoryAsDto = categories.ToDtoList();
 
             return ServiceResult<List<CategoryDto>>.Success(categoryAsDto);
         }
@@ -52,14 +51,14 @@ namespace Application.Features.Categories
                 return ServiceResult<CategoryDto>.Fail("Category not found", HttpStatusCode.NotFound);
             }
 
-            var categoryAsDto = mapper.Map<CategoryDto>(category);
+            var categoryAsDto = category.ToDto();
 
             return ServiceResult<CategoryDto>.Success(categoryAsDto);
         }
 
         public async Task<ServiceResult<int>> CreateAsync(CreateCategoryRequest request, CancellationToken cancellationToken)
         {
-            // İsimler küçük harfe çevrilerek kaydediliyor (CategoryProfileMapping), kontrol de aynı şekilde yapılmalı.
+            // İsimler küçük harfe çevrilerek kaydediliyor (CategoryMappings), kontrol de aynı şekilde yapılmalı.
             var normalizedName = request.Name.ToLowerInvariant();
 
             var anyCategory = await categoryRepository.AnyAsync(p => p.Name == normalizedName, cancellationToken);
@@ -68,7 +67,7 @@ namespace Application.Features.Categories
                 return ServiceResult<int>.Fail("kategori ismi veritabanında bulunmaktadır.", HttpStatusCode.Conflict);
             }
 
-            var newCategory = mapper.Map<Category>(request);
+            var newCategory = request.ToEntity();
             await categoryRepository.AddAsync(newCategory, cancellationToken);
             await unitOfWork.SaveChangesAsync(cancellationToken);
             return ServiceResult<int>.SuccessAsCreated(newCategory.Id, $"/api/categories/{newCategory.Id}");
@@ -87,8 +86,7 @@ namespace Application.Features.Categories
                     HttpStatusCode.Conflict);
             }
 
-            var category = mapper.Map<Category>(request);
-            category.Id = id;
+            var category = request.ToEntity(id);
 
             categoryRepository.Update(category);
             await unitOfWork.SaveChangesAsync(cancellationToken);

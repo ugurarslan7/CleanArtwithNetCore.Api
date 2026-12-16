@@ -4,21 +4,20 @@ using Application.Features.Products.Create;
 using Application.Features.Products.Dto;
 using Application.Features.Products.Update;
 using Application.ServiceBus;
-using AutoMapper;
 using Domain.Entities;
 using Domain.Events;
 using System.Net;
 
 namespace Application.Features.Products
 {
-    public class ProductService(IProductRepository repository, ICategoryRepository categoryRepository, IUnitOfWork unitOfWork, IMapper mapper, IServiceBus serviceBus) : IProductService
+    public class ProductService(IProductRepository repository, ICategoryRepository categoryRepository, IUnitOfWork unitOfWork, IServiceBus serviceBus) : IProductService
     {
 
         public async Task<ServiceResult<List<ProductDto>>> GetAllListAsync(CancellationToken cancellationToken)
         {
             var products = await repository.GetAllAsync(cancellationToken);
 
-            var productAsDto = mapper.Map<List<ProductDto>>(products);
+            var productAsDto = products.ToDtoList();
 
             return ServiceResult<List<ProductDto>>.Success(productAsDto);
         }
@@ -36,7 +35,7 @@ namespace Application.Features.Products
 
             var products = await repository.GetAllPagedAsync(pageNumber, pageSize, cancellationToken);
 
-            var productAsDto = mapper.Map<List<ProductDto>>(products);
+            var productAsDto = products.ToDtoList();
 
             return ServiceResult<List<ProductDto>>.Success(productAsDto);
         }
@@ -45,7 +44,7 @@ namespace Application.Features.Products
         {
             var products = await repository.GetTopPriceProductAsync(count, cancellationToken);
 
-            var productAsDto = mapper.Map<List<ProductDto>>(products);
+            var productAsDto = products.ToDtoList();
 
             return ServiceResult<List<ProductDto>>.Success(productAsDto);
         }
@@ -60,14 +59,14 @@ namespace Application.Features.Products
 
             }
 
-            var productAsDto = mapper.Map<ProductDto>(product);
+            var productAsDto = product.ToDto();
 
             return ServiceResult<ProductDto>.Success(productAsDto);
         }
 
         public async Task<ServiceResult<CreateProductResponse>> CreateAsync(CreateProductRequest request, CancellationToken cancellationToken)
         {
-            // İsimler küçük harfe çevrilerek kaydediliyor (ProductMappingProfile), kontrol de aynı şekilde yapılmalı.
+            // İsimler küçük harfe çevrilerek kaydediliyor (ProductMappings), kontrol de aynı şekilde yapılmalı.
             var normalizedName = request.Name.ToLowerInvariant();
 
             var anyProduct = await repository.AnyAsync(p => p.Name == normalizedName, cancellationToken);
@@ -82,7 +81,7 @@ namespace Application.Features.Products
             }
 
 
-            var product = mapper.Map<Product>(request);
+            var product = request.ToEntity();
 
             await repository.AddAsync(product, cancellationToken);
 
@@ -111,8 +110,7 @@ namespace Application.Features.Products
                 return ServiceResult.Fail("Kategori bulunamadı.", HttpStatusCode.BadRequest);
             }
 
-            var product = mapper.Map<Product>(request);
-            product.Id = id;
+            var product = request.ToEntity(id);
 
             repository.Update(product);
 
