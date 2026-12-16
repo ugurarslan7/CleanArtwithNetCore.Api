@@ -11,7 +11,7 @@ using System.Net;
 
 namespace Application.Features.Products
 {
-    public class ProductService(IProductRepository repository, IUnitOfWork unitOfWork, IMapper mapper,IServiceBus serviceBus) : IProductService
+    public class ProductService(IProductRepository repository, ICategoryRepository categoryRepository, IUnitOfWork unitOfWork, IMapper mapper, IServiceBus serviceBus) : IProductService
     {
 
         public async Task<ServiceResult<List<ProductDto>>> GetAllListAsync()
@@ -23,8 +23,17 @@ namespace Application.Features.Products
             return ServiceResult<List<ProductDto>>.Success(productAsDto);
         }
 
+        public const int MaxPageSize = 100;
+
         public async Task<ServiceResult<List<ProductDto>>> GetPagedAllListAsync(int pageNumber, int pageSize)
         {
+            if (pageNumber < 1 || pageSize < 1 || pageSize > MaxPageSize)
+            {
+                return ServiceResult<List<ProductDto>>.Fail(
+                    $"Sayfa numarası 1 veya daha büyük, sayfa boyutu 1 ile {MaxPageSize} arasında olmalıdır.",
+                    HttpStatusCode.BadRequest);
+            }
+
             var products = await repository.GetAllPagedAsync(pageNumber, pageSize);
 
             var productAsDto = mapper.Map<List<ProductDto>>(products);
@@ -38,7 +47,7 @@ namespace Application.Features.Products
 
             var productAsDto = mapper.Map<List<ProductDto>>(products);
 
-            return new ServiceResult<List<ProductDto>> { Data = productAsDto };
+            return ServiceResult<List<ProductDto>>.Success(productAsDto);
         }
 
         public async Task<ServiceResult<ProductDto>> GetByIdAsync(int id)
@@ -58,10 +67,18 @@ namespace Application.Features.Products
 
         public async Task<ServiceResult<CreateProductResponse>> CreateAsync(CreateProductRequest request)
         {
-            var anyProduct = await repository.AnyAsync(p => p.Name == request.Name);
+            // İsimler küçük harfe çevrilerek kaydediliyor (ProductMappingProfile), kontrol de aynı şekilde yapılmalı.
+            var normalizedName = request.Name.ToLowerInvariant();
+
+            var anyProduct = await repository.AnyAsync(p => p.Name == normalizedName);
             if (anyProduct)
             {
-                return ServiceResult<CreateProductResponse>.Fail("ürün ismi veritabanında bulunmaktadır.", HttpStatusCode.NotFound);
+                return ServiceResult<CreateProductResponse>.Fail("ürün ismi veritabanında bulunmaktadır.", HttpStatusCode.Conflict);
+            }
+
+            if (!await categoryRepository.AnyAsync(request.CategoryId))
+            {
+                return ServiceResult<CreateProductResponse>.Fail("Kategori bulunamadı.", HttpStatusCode.BadRequest);
             }
 
 
@@ -81,10 +98,17 @@ namespace Application.Features.Products
             //fast fail
             //guard clauses 
 
-            var isProductNameExist = await repository.AnyAsync(p => p.Name == request.Name && p.Id != id);
+            var normalizedName = request.Name.ToLowerInvariant();
+
+            var isProductNameExist = await repository.AnyAsync(p => p.Name == normalizedName && p.Id != id);
             if (isProductNameExist)
             {
-                return ServiceResult.Fail("ürün ismi veritabanında bulunmaktadır.", HttpStatusCode.BadRequest);
+                return ServiceResult.Fail("ürün ismi veritabanında bulunmaktadır.", HttpStatusCode.Conflict);
+            }
+
+            if (!await categoryRepository.AnyAsync(request.CategoryId))
+            {
+                return ServiceResult.Fail("Kategori bulunamadı.", HttpStatusCode.BadRequest);
             }
 
             var product = mapper.Map<Product>(request);
@@ -99,6 +123,11 @@ namespace Application.Features.Products
 
         public async Task<ServiceResult> UpdateStockAsync(int id, int quantity)
         {
+            if (quantity < 0)
+            {
+                return ServiceResult.Fail("Stok miktarı 0 veya daha büyük olmalıdır.", HttpStatusCode.BadRequest);
+            }
+
             var product = await repository.GetByIdAsync(id);
 
             if (product is null)
@@ -120,7 +149,12 @@ namespace Application.Features.Products
         {
             var product = await repository.GetByIdAsync(id);
 
-            repository.Delete(product!);
+            if (product is null)
+            {
+                return ServiceResult.Fail("Product not found", HttpStatusCode.NotFound);
+            }
+
+            repository.Delete(product);
 
             await unitOfWork.SaveChangesAsync();
 

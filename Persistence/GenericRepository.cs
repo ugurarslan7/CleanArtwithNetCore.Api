@@ -45,7 +45,8 @@ namespace Persistence
 
         public Task<List<T>> GetAllPagedAsync(int pageNumber, int pageSize)
         {
-            return _dbSet.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+            // Skip/Take sıralama olmadan tutarlı sonuç vermez.
+            return _dbSet.OrderBy(p => p.Id).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
         }
 
         public Task<bool> AnyAsync(Expression<Func<T, bool>> predicate)
