@@ -16,8 +16,6 @@ namespace Application.Extensions
 
             serviceDescriptors.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
 
-            serviceDescriptors.AddAutoMapper(Assembly.GetExecutingAssembly());
-
             return serviceDescriptors;
         }
     }
