@@ -14,6 +14,12 @@ namespace Bus
         {
             var serviceBusOption = configuration.GetSection(nameof(ServiceBusOption)).Get<ServiceBusOption>();
 
+            if (string.IsNullOrWhiteSpace(serviceBusOption?.Url))
+            {
+                throw new InvalidOperationException(
+                    $"'{nameof(ServiceBusOption)}:{nameof(ServiceBusOption.Url)}' ayarı bulunamadı.");
+            }
+
             services.AddScoped<IServiceBus, ServiceBus>();   
 
             services.AddMassTransit(x =>
@@ -22,7 +28,7 @@ namespace Bus
 
                 x.UsingRabbitMq((context, cfg) =>
                 {
-                    cfg.Host(new Uri(serviceBusOption!.Url),h => { });
+                    cfg.Host(new Uri(serviceBusOption.Url), h => { });
                     cfg.ReceiveEndpoint(ServiceBusConst.ProductAddedEventQueueName,
                         e => { e.ConfigureConsumer<ProductAddedEventConsumer>(context); });
                 });
