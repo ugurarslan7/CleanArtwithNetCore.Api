@@ -7,7 +7,7 @@ using System.Net;
 
 namespace Application.Features.Categories
 {
-    public class CategoryService(ICategoryRepository categoryRepository, IUnitOfWork unitOfWork) : ICategoryService
+    public class CategoryService(ICategoryRepository categoryRepository, IProductRepository productRepository, IUnitOfWork unitOfWork) : ICategoryService
     {
 
         public async Task<ServiceResult<CategoryWithProductsDto>> GetCategoryWithProductsAsync(int categoryId, CancellationToken cancellationToken)
@@ -101,6 +101,13 @@ namespace Application.Features.Categories
             if (category is null)
             {
                 return ServiceResult.Fail("Category not found", HttpStatusCode.NotFound);
+            }
+
+            var hasProducts = await productRepository.AnyAsync(p => p.CategoryId == id, cancellationToken);
+            if (hasProducts)
+            {
+                return ServiceResult.Fail("Bu kategoriye bağlı ürünler var. Önce ürünleri silin ya da başka bir kategoriye taşıyın.",
+                    HttpStatusCode.Conflict);
             }
 
             categoryRepository.Delete(category);
