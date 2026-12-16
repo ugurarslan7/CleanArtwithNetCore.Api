@@ -1,9 +1,9 @@
-using Apý.Filters;
+ï»¿using ApÄ±.Filters;
 using Persistence.Extensions;
 using Application.Extensions;
 using Microsoft.Extensions.DependencyInjection;
-using Apý.ExceptionHandlers;
-using Apý.Extensions;
+using ApÄ±.ExceptionHandlers;
+using ApÄ±.Extensions;
 using Bus;
 
 var builder = WebApplication.CreateBuilder(args);
