@@ -1,4 +1,4 @@
-﻿namespace Application.Contracts.Persistance
+﻿namespace Application.Contracts.Persistence
 {
     public interface IUnitOfWork
     {

@@ -17,7 +17,7 @@ Every arrow is a project reference. `Application` defines interfaces such as `IP
 ## Where to look
 
 - **An event after each new product.** [`ProductService`](Application/Features/Products/ProductService.cs) saves the product and publishes `ProductAddedEvent`. It only sees `IServiceBus`; MassTransit stays in the [`Bus`](Bus) project.
-- **Audit dates in one place.** An EF Core [interceptor](Persistence/Intereceptors/AuditDbContextInterceptor.cs) fills in the created and updated dates on save.
+- **Audit dates in one place.** An EF Core [interceptor](Persistence/Interceptors/AuditDbContextInterceptor.cs) fills in the created and updated dates on save.
 - **One response shape.** Services return [`ServiceResult`](Application/ServiceResult.cs), and a global exception handler turns unexpected errors into the same format.
 
 ## Run it

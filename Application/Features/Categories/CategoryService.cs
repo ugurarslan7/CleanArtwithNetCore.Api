@@ -1,4 +1,4 @@
-﻿using Application.Contracts.Persistance;
+﻿using Application.Contracts.Persistence;
 using Application.Features.Categories.Create;
 using Application.Features.Categories.Dto;
 using AutoMapper;
@@ -71,7 +71,7 @@ namespace Application.Features.Categories
             var newCategory = mapper.Map<Category>(request);
             await categoryRepository.AddAsync(newCategory, cancellationToken);
             await unitOfWork.SaveChangesAsync(cancellationToken);
-            return ServiceResult<int>.SuccessAsCreated(newCategory.Id, $"api/categories/{newCategory.Id}");
+            return ServiceResult<int>.SuccessAsCreated(newCategory.Id, $"/api/categories/{newCategory.Id}");
         }
 
         public async Task<ServiceResult> UpdateAsync(int id, UpdateCategoryRequest request, CancellationToken cancellationToken)

@@ -1,10 +1,10 @@
-﻿using Application.Contracts.Persistance;
+﻿using Application.Contracts.Persistence;
 using Domain.Options;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Persistence.Categories;
-using Persistence.Intereceptors;
+using Persistence.Interceptors;
 using Persistence.Products;
 
 namespace Persistence.Extensions
@@ -28,7 +28,7 @@ namespace Persistence.Extensions
                 option.UseSqlServer(connectionString,
                     sqlServerOptionsAction =>
                     {
-                        sqlServerOptionsAction.MigrationsAssembly(typeof(PersistanceAssembly).Assembly.FullName);
+                        sqlServerOptionsAction.MigrationsAssembly(typeof(PersistenceAssembly).Assembly.FullName);
                     });
                 option.AddInterceptors(new AuditDbContextInterceptor());
             });

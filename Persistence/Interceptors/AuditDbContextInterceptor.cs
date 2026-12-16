@@ -2,7 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
-namespace Persistence.Intereceptors
+namespace Persistence.Interceptors
 {
     public class AuditDbContextInterceptor : SaveChangesInterceptor
     {

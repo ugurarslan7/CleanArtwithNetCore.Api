@@ -1,5 +1,5 @@
 ﻿using Application;
-using Application.Contracts.Persistance;
+using Application.Contracts.Persistence;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 
@@ -10,7 +10,7 @@ namespace Apı.Filters
     {
         public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
         {
-            var idValue = context.ActionArguments.TryGetValue("id", out var idAsObject) ? idAsObject : null;
+            context.ActionArguments.TryGetValue("id", out var idAsObject);
             if (idAsObject is not TId id)
             {
                 await next();
@@ -23,9 +23,9 @@ namespace Apı.Filters
                 return;
             }
 
-            var enetiyName = typeof(T).Name;
+            var entityName = typeof(T).Name;
             var actionName = context.ActionDescriptor.RouteValues["action"];
-            var result = ServiceResult.Fail($"Entity Not Found.({enetiyName})({actionName})");
+            var result = ServiceResult.Fail($"Entity Not Found.({entityName})({actionName})");
             context.Result = new NotFoundObjectResult(result);
         }
     }
