@@ -6,9 +6,9 @@ namespace Persistence.Products
 {
     public class ProductRepository(AppDbContext context) : GenericRepository<Product, int>(context), IProductRepository
     {
-        public Task<List<Product>> GetTopPriceProductAsync(int count)
+        public Task<List<Product>> GetTopPriceProductAsync(int count, CancellationToken cancellationToken = default)
         {
-            return Context.Products.OrderByDescending(p => p.Price).Take(count).ToListAsync();
+            return Context.Products.AsNoTracking().OrderByDescending(p => p.Price).Take(count).ToListAsync(cancellationToken);
         }
     }
 }

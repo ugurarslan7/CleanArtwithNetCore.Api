@@ -11,11 +11,12 @@ namespace Persistence
 
         private readonly DbSet<T> _dbSet = context.Set<T>();
 
-        public Task<bool> AnyAsync(TId id) => _dbSet.AnyAsync(p => p.Id.Equals(id));
+        public Task<bool> AnyAsync(TId id, CancellationToken cancellationToken = default) =>
+            _dbSet.AnyAsync(p => p.Id.Equals(id), cancellationToken);
 
-        public async ValueTask AddAsync(T entity)
+        public async ValueTask AddAsync(T entity, CancellationToken cancellationToken = default)
         {
-            await _dbSet.AddAsync(entity);
+            await _dbSet.AddAsync(entity, cancellationToken);
         }
 
         public void Delete(T entity)
@@ -23,9 +24,9 @@ namespace Persistence
             _dbSet.Remove(entity);
         }
 
-        public ValueTask<T?> GetByIdAsync(int id)
+        public ValueTask<T?> GetByIdAsync(TId id, CancellationToken cancellationToken = default)
         {
-            return _dbSet.FindAsync(id);
+            return _dbSet.FindAsync([id], cancellationToken);
         }
 
         public void Update(T entity)
@@ -38,20 +39,20 @@ namespace Persistence
             return _dbSet.Where(predicate).AsNoTracking();
         }
 
-        public Task<List<T>> GetAllAsync()
+        public Task<List<T>> GetAllAsync(CancellationToken cancellationToken = default)
         {
-            return _dbSet.ToListAsync();
+            return _dbSet.AsNoTracking().ToListAsync(cancellationToken);
         }
 
-        public Task<List<T>> GetAllPagedAsync(int pageNumber, int pageSize)
+        public Task<List<T>> GetAllPagedAsync(int pageNumber, int pageSize, CancellationToken cancellationToken = default)
         {
             // Skip/Take sıralama olmadan tutarlı sonuç vermez.
-            return _dbSet.OrderBy(p => p.Id).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+            return _dbSet.AsNoTracking().OrderBy(p => p.Id).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken);
         }
 
-        public Task<bool> AnyAsync(Expression<Func<T, bool>> predicate)
+        public Task<bool> AnyAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default)
         {
-            return _dbSet.AnyAsync(predicate);
+            return _dbSet.AnyAsync(predicate, cancellationToken);
         }
     }
 }

@@ -11,9 +11,9 @@ namespace Application.Features.Categories
     public class CategoryService(ICategoryRepository categoryRepository, IUnitOfWork unitOfWork, IMapper mapper) : ICategoryService
     {
 
-        public async Task<ServiceResult<CategoryWithProductsDto>> GetCategoryWithProductsAsync(int categoryId)
+        public async Task<ServiceResult<CategoryWithProductsDto>> GetCategoryWithProductsAsync(int categoryId, CancellationToken cancellationToken)
         {
-            var category = await categoryRepository.GetCategoryWithProductAsync(categoryId);
+            var category = await categoryRepository.GetCategoryWithProductAsync(categoryId, cancellationToken);
 
             if (category is null)
             {
@@ -25,27 +25,27 @@ namespace Application.Features.Categories
             return ServiceResult<CategoryWithProductsDto>.Success(categoryAsDto);
         }
 
-        public async Task<ServiceResult<List<CategoryWithProductsDto>>> GetCategoryWithProductsAsync()
+        public async Task<ServiceResult<List<CategoryWithProductsDto>>> GetCategoryWithProductsAsync(CancellationToken cancellationToken)
         {
-            var category = await categoryRepository.GetCategoryWithProductAsync();
+            var category = await categoryRepository.GetCategoryWithProductAsync(cancellationToken);
 
             var categoryAsDto = mapper.Map<List<CategoryWithProductsDto>>(category);
 
             return ServiceResult<List<CategoryWithProductsDto>>.Success(categoryAsDto);
         }
 
-        public async Task<ServiceResult<List<CategoryDto>>> GetAllListAsync()
+        public async Task<ServiceResult<List<CategoryDto>>> GetAllListAsync(CancellationToken cancellationToken)
         {
-            var categories = await categoryRepository.GetAllAsync();
+            var categories = await categoryRepository.GetAllAsync(cancellationToken);
 
             var categoryAsDto = mapper.Map<List<CategoryDto>>(categories);
 
             return ServiceResult<List<CategoryDto>>.Success(categoryAsDto);
         }
 
-        public async Task<ServiceResult<CategoryDto>> GetByIdAsync(int id)
+        public async Task<ServiceResult<CategoryDto>> GetByIdAsync(int id, CancellationToken cancellationToken)
         {
-            var category = await categoryRepository.GetByIdAsync(id);
+            var category = await categoryRepository.GetByIdAsync(id, cancellationToken);
 
             if (category is null)
             {
@@ -57,29 +57,29 @@ namespace Application.Features.Categories
             return ServiceResult<CategoryDto>.Success(categoryAsDto);
         }
 
-        public async Task<ServiceResult<int>> CreateAsync(CreateCategoryRequest request)
+        public async Task<ServiceResult<int>> CreateAsync(CreateCategoryRequest request, CancellationToken cancellationToken)
         {
             // İsimler küçük harfe çevrilerek kaydediliyor (CategoryProfileMapping), kontrol de aynı şekilde yapılmalı.
             var normalizedName = request.Name.ToLowerInvariant();
 
-            var anyCategory = await categoryRepository.AnyAsync(p => p.Name == normalizedName);
+            var anyCategory = await categoryRepository.AnyAsync(p => p.Name == normalizedName, cancellationToken);
             if (anyCategory)
             {
                 return ServiceResult<int>.Fail("kategori ismi veritabanında bulunmaktadır.", HttpStatusCode.Conflict);
             }
 
             var newCategory = mapper.Map<Category>(request);
-            await categoryRepository.AddAsync(newCategory);
-            await unitOfWork.SaveChangesAsync();
+            await categoryRepository.AddAsync(newCategory, cancellationToken);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
             return ServiceResult<int>.SuccessAsCreated(newCategory.Id, $"api/categories/{newCategory.Id}");
         }
 
-        public async Task<ServiceResult> UpdateAsync(int id, UpdateCategoryRequest request)
+        public async Task<ServiceResult> UpdateAsync(int id, UpdateCategoryRequest request, CancellationToken cancellationToken)
         {
             var normalizedName = request.Name.ToLowerInvariant();
 
             var isCategoryNameExist =
-               await categoryRepository.AnyAsync(x => x.Name == normalizedName && x.Id != id);
+               await categoryRepository.AnyAsync(x => x.Name == normalizedName && x.Id != id, cancellationToken);
 
             if (isCategoryNameExist)
             {
@@ -91,14 +91,14 @@ namespace Application.Features.Categories
             category.Id = id;
 
             categoryRepository.Update(category);
-            await unitOfWork.SaveChangesAsync();
+            await unitOfWork.SaveChangesAsync(cancellationToken);
 
             return ServiceResult.Success(HttpStatusCode.NoContent);
         }
 
-        public async Task<ServiceResult> DeleteAsync(int id)
+        public async Task<ServiceResult> DeleteAsync(int id, CancellationToken cancellationToken)
         {
-            var category = await categoryRepository.GetByIdAsync(id);
+            var category = await categoryRepository.GetByIdAsync(id, cancellationToken);
 
             if (category is null)
             {
@@ -107,7 +107,7 @@ namespace Application.Features.Categories
 
             categoryRepository.Delete(category);
 
-            await unitOfWork.SaveChangesAsync();
+            await unitOfWork.SaveChangesAsync(cancellationToken);
 
             return ServiceResult.Success(HttpStatusCode.NoContent);
         }
