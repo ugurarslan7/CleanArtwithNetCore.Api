@@ -59,10 +59,13 @@ namespace Application.Features.Categories
 
         public async Task<ServiceResult<int>> CreateAsync(CreateCategoryRequest request)
         {
-            var anyCategory = await categoryRepository.AnyAsync(p => p.Name == request.Name);
+            // İsimler küçük harfe çevrilerek kaydediliyor (CategoryProfileMapping), kontrol de aynı şekilde yapılmalı.
+            var normalizedName = request.Name.ToLowerInvariant();
+
+            var anyCategory = await categoryRepository.AnyAsync(p => p.Name == normalizedName);
             if (anyCategory)
             {
-                return ServiceResult<int>.Fail("category ismi veritabanında bulunmaktadır.", HttpStatusCode.NotFound);
+                return ServiceResult<int>.Fail("kategori ismi veritabanında bulunmaktadır.", HttpStatusCode.Conflict);
             }
 
             var newCategory = mapper.Map<Category>(request);
@@ -73,13 +76,15 @@ namespace Application.Features.Categories
 
         public async Task<ServiceResult> UpdateAsync(int id, UpdateCategoryRequest request)
         {
+            var normalizedName = request.Name.ToLowerInvariant();
+
             var isCategoryNameExist =
-               await categoryRepository.AnyAsync(x => x.Name == request.Name && x.Id != id);
+               await categoryRepository.AnyAsync(x => x.Name == normalizedName && x.Id != id);
 
             if (isCategoryNameExist)
             {
                 return ServiceResult.Fail("kategori ismi veritabanında bulunmaktadır.",
-                    HttpStatusCode.BadRequest);
+                    HttpStatusCode.Conflict);
             }
 
             var category = mapper.Map<Category>(request);
@@ -94,6 +99,11 @@ namespace Application.Features.Categories
         public async Task<ServiceResult> DeleteAsync(int id)
         {
             var category = await categoryRepository.GetByIdAsync(id);
+
+            if (category is null)
+            {
+                return ServiceResult.Fail("Category not found", HttpStatusCode.NotFound);
+            }
 
             categoryRepository.Delete(category);
 
