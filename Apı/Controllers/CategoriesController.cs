@@ -2,6 +2,7 @@
 using Application.Features.Categories;
 using Application.Features.Categories.Create;
 using Domain.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Application.Features.Categories.Update;
 
@@ -33,17 +34,20 @@ namespace Apı.Controllers
             return CreateActionResult(await categoryService.GetCategoryWithProductsAsync(id, cancellationToken));
         }
 
+        [Authorize]
         [HttpPost]
         public async Task<IActionResult> Create(CreateCategoryRequest createCategoryRequest, CancellationToken cancellationToken)
         {
             return CreateActionResult(await categoryService.CreateAsync(createCategoryRequest, cancellationToken));
         }
 
+        [Authorize]
         [ServiceFilter(typeof(NotFoundFilter<Category, int>))]
         [HttpPut("{id:int}")]
         public async Task<IActionResult> Update(int id, UpdateCategoryRequest updateCategoryRequest, CancellationToken cancellationToken) =>
       CreateActionResult(await categoryService.UpdateAsync(id, updateCategoryRequest, cancellationToken));
 
+        [Authorize]
         [ServiceFilter(typeof(NotFoundFilter<Category, int>))]
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken) =>
