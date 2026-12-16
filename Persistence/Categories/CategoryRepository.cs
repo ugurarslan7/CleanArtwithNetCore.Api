@@ -12,9 +12,9 @@ namespace Persistence.Categories
         {
         }
 
-        public Task<Category?> GetCategoryWithProductAsync(int id)
+        public Task<Category?> GetCategoryWithProductAsync(int id, CancellationToken cancellationToken = default)
         {
-            return Context.Categories.Include(p => p.Products).FirstOrDefaultAsync(p => p.Id == id);
+            return Context.Categories.AsNoTracking().Include(p => p.Products).FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
         }
 
         public IQueryable<Category> GetCategoryWithProduct()
@@ -22,9 +22,9 @@ namespace Persistence.Categories
             return Context.Categories.Include(p => p.Products).AsQueryable();
         }
 
-        public Task<List<Category>> GetCategoryWithProductAsync()
+        public Task<List<Category>> GetCategoryWithProductAsync(CancellationToken cancellationToken = default)
         {
-           return Context.Categories.Include(p=>p.Products).ToListAsync();
+            return Context.Categories.AsNoTracking().Include(p => p.Products).ToListAsync(cancellationToken);
         }
     }
 }

@@ -10,9 +10,9 @@ namespace Persistence
             _appDbContext = appDbContext;
         }
 
-        public Task<int> SaveChangesAsync()
+        public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
-            return _appDbContext.SaveChangesAsync();
+            return _appDbContext.SaveChangesAsync(cancellationToken);
         }
     }
 }
