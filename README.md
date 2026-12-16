@@ -1,6 +1,6 @@
 # Clean Architecture Web API
 
-A product and category API on .NET 8. The business rules sit in the centre and do not depend on the database or the message bus.
+A product and category API on .NET 10. The business rules sit in the centre and do not depend on the database or the message bus.
 
 ```mermaid
 flowchart LR
@@ -22,7 +22,7 @@ Every arrow is a project reference. `Application` defines interfaces such as `IP
 
 ## Run it
 
-You need the .NET 8 SDK, SQL Server and RabbitMQ.
+You need the .NET 10 SDK, SQL Server and RabbitMQ.
 
 1. Start RabbitMQ:
 
