@@ -41,3 +41,30 @@ You need the .NET 10 SDK, SQL Server and RabbitMQ.
    ```
 
 Swagger opens at https://localhost:7209/swagger. The `Apı` folder is spelled with a Turkish dotless ı.
+
+## Authentication
+
+Reading is open to everyone. Creating, updating and deleting products and categories (`POST`, `PUT`, `PATCH`, `DELETE`) needs a JWT bearer token, otherwise the API answers `401`.
+
+### Get a token for local testing
+
+.NET ships a tool that creates development tokens and keeps the signing key in your user secrets, outside the repository:
+
+```
+dotnet user-jwts create --project Apı
+```
+
+It prints a token. In Swagger, press **Authorize** and paste the token without the word `Bearer`. With curl or `Apı/Apı.http`, send it as `Authorization: Bearer <token>`. `dotnet user-jwts list --project Apı` shows the tokens you have made.
+
+The issuer and audiences for these tokens are in `Apı/appsettings.Development.json`. They are not secret; the key is only in your user secrets.
+
+### Configure a real server
+
+Outside Development the API refuses to start until the `Authentication:Schemes:Bearer` section is set. Point it at your identity provider:
+
+```
+Authentication__Schemes__Bearer__Authority=https://your-identity-provider
+Authentication__Schemes__Bearer__ValidAudiences__0=your-api-audience
+```
+
+Set these as environment variables or in a secret store, never in `appsettings.json`.
