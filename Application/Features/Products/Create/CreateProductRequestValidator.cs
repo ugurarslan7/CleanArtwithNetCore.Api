@@ -1,11 +1,11 @@
 ﻿using Application.Features.Products.Create;
 using FluentValidation;
 
-namespace Services.Products.Create
+namespace Application.Features.Products.Create
 {
-    public class UpdateProductRequestValidator : AbstractValidator<CreateProductRequest>
+    public class CreateProductRequestValidator : AbstractValidator<CreateProductRequest>
     {
-        public UpdateProductRequestValidator()
+        public CreateProductRequestValidator()
         {
             RuleFor(p => p.Name)
                 .NotEmpty().WithMessage("Ürün ismi gereklidir.")
@@ -18,7 +18,7 @@ namespace Services.Products.Create
             RuleFor(p => p.CategoryId)
                 .GreaterThan(0).WithMessage("Kategori 0 dan büyük olmalıdır.");
 
-            RuleFor(p => p.Price)
+            RuleFor(p => p.Stock)
                .InclusiveBetween(1, 100).WithMessage("Stok miktarı 1 ile 100 arasında olmalıdır.");
         }
     }

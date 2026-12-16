@@ -1,7 +1,7 @@
 ﻿using Application.Features.Products.Update;
 using FluentValidation;
 
-namespace Services.Products.Update
+namespace Application.Features.Products.Update
 {
     public class UpdateProductRequestValidator : AbstractValidator<UpdateProductRequest>
     {
@@ -17,7 +17,7 @@ namespace Services.Products.Update
             RuleFor(p => p.CategoryId)
              .GreaterThan(0).WithMessage("Kategori 0 dan büyük olmalıdır.");
 
-            RuleFor(p => p.Price)
+            RuleFor(p => p.Stock)
                .InclusiveBetween(1, 100).WithMessage("Stok miktarı 1 ile 100 arasında olmalıdır.");
         }
     }
