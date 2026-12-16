@@ -16,10 +16,16 @@ namespace Persistence.Extensions
 
             serviceDescriptors.AddDbContext<AppDbContext>(option =>
             {
-                var connectionStrings = configuration.GetSection
-                (ConnectionStringOption.Key).Get<ConnectionStringOption>();
+                var connectionString = configuration.GetSection(ConnectionStringOption.Key)
+                    .Get<ConnectionStringOption>()?.SqlServer;
 
-                option.UseSqlServer(connectionStrings.SqlServer,
+                if (string.IsNullOrWhiteSpace(connectionString))
+                {
+                    throw new InvalidOperationException(
+                        $"'{ConnectionStringOption.Key}:{nameof(ConnectionStringOption.SqlServer)}' ayarı bulunamadı.");
+                }
+
+                option.UseSqlServer(connectionString,
                     sqlServerOptionsAction =>
                     {
                         sqlServerOptionsAction.MigrationsAssembly(typeof(PersistanceAssembly).Assembly.FullName);
